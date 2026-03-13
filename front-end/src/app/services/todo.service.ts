@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Task } from '../models/task.model';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class TodoService {
@@ -16,10 +17,7 @@ export class TodoService {
 
   deleteTask(id: number) { return this.http.delete(`${this.url}/${id}`); }
 
-  clearHistory() {
-  // Note: We use the base URL + the new endpoint
-  const clearUrl = 'http://localhost:8000/api/tasks-clear-history';
-  return this.http.delete(clearUrl);
-}
-  
+  clearHistory(): Observable<any> {
+    return this.http.delete(`${this.url}/history/clear`);
+  }
 }

@@ -1,32 +1,52 @@
 <div class="container">
-  <!-- AUTH SECTION -->
+
+  <!-- AUTHENTICATION CARD -->
   <div *ngIf="!isLoggedIn" class="auth-wrapper">
-    <div class="auth-card">
-      <h1>Welcome back</h1>
-      <div *ngIf="!showRegister">
-        <input type="email" [(ngModel)]="loginData.email" placeholder="Email" class="form-input">
-        <input type="password" [(ngModel)]="loginData.password" placeholder="Password" class="form-input">
-        <button class="btn-primary" (click)="login()">Login</button>
-        <p class="footer-text">No account? <span (click)="showRegister = true" class="link">Register here</span></p>
+    <div class="auth-card fade-in">
+      <div class="auth-header">
+        <span class="emoji-logo">📝</span>
+        <h1>Welcome back</h1>
+        <p>Manage your daily tasks efficiently</p>
       </div>
+
+      <!-- Login View -->
+      <div *ngIf="!showRegister">
+        <div class="form-group">
+          <input type="email" [(ngModel)]="loginData.email" placeholder="Email address" class="form-input">
+          <input type="password" [(ngModel)]="loginData.password" placeholder="Password" class="form-input">
+          <button class="btn-primary" (click)="login()">Login</button>
+        </div>
+        <p class="auth-footer">
+          Don't have an account? <span (click)="showRegister = true" class="link-text">Register here</span>
+        </p>
+      </div>
+
+      <!-- Register View -->
       <div *ngIf="showRegister">
-        <input type="text" [(ngModel)]="registerData.name" placeholder="Full Name" class="form-input">
-        <input type="email" [(ngModel)]="registerData.email" placeholder="Email" class="form-input">
-        <input type="password" [(ngModel)]="registerData.password" placeholder="Password" class="form-input">
-        <button class="btn-primary" (click)="register()">Create Account</button>
-        <p class="footer-text">Have account? <span (click)="showRegister = false" class="link">Login here</span></p>
+        <div class="form-group">
+          <input type="text" [(ngModel)]="registerData.name" placeholder="Full Name" class="form-input">
+          <input type="email" [(ngModel)]="registerData.email" placeholder="Email address" class="form-input">
+          <input type="password" [(ngModel)]="registerData.password" placeholder="Password" class="form-input">
+          <button class="btn-primary" (click)="register()">Create Account</button>
+        </div>
+        <p class="auth-footer">
+          Already have an account? <span (click)="showRegister = false" class="link-text">Login here</span>
+        </p>
       </div>
     </div>
   </div>
 
-  <!-- MAIN APP CARD -->
-  <div *ngIf="isLoggedIn" class="app-card">
+  <!-- MAIN APP CARD (TASK LIST) -->
+  <div *ngIf="isLoggedIn" class="app-card fade-in">
     <header class="app-header">
       <div class="title-group">
         <h1>My Tasks</h1>
         <span class="badge">{{ remainingTasks }} remaining</span>
       </div>
-      <button class="logout-btn" (click)="logout()">Logout</button>
+      <button class="logout-btn" (click)="logout()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z"/></svg>
+        Logout
+      </button>
     </header>
 
     <div class="input-section">
@@ -35,27 +55,32 @@
     </div>
 
     <div class="main-scroll-area">
-      <!-- ACTIVE TASKS -->
-      <h3>{{ tasks.length > 0 ? 'Active Tasks' : 'No Active Tasks' }}</h3>
-      <ul class="task-list-reset">
-        <li *ngFor="let t of tasks; trackBy: trackByFn" class="task-item">
-          <div class="task-info">
-            <input type="checkbox" [(ngModel)]="t.done" (change)="toggleDone(t)" [disabled]="!!t.isEditing">
-            <span *ngIf="!t.isEditing" class="task-text" [class.done]="t.done">{{ t.text }}</span>
-            <textarea *ngIf="t.isEditing" [(ngModel)]="t.tempText" class="edit-mode-input" rows="2" (keyup.enter)="saveEdit(t)"></textarea>
-          </div>
-          <div class="button-group">
-            <button *ngIf="!t.isEditing" class="btn-edit" (click)="startEdit(t)">Edit</button>
-            <button *ngIf="t.isEditing" class="btn-save" (click)="saveEdit(t)">Save</button>
-            <button class="btn-finish" (click)="moveToFinished(t)" [disabled]="!t.done">Finish</button>
-            <button class="btn-delete" (click)="deleteTask(t)">Delete</button>
-          </div>
-        </li>
-      </ul>
+      <section class="task-section">
+        <h3>{{ tasks.length > 0 ? 'Active Tasks' : 'No Active Tasks' }}</h3>
+        <ul class="task-list-reset">
+          <li *ngFor="let t of tasks; trackBy: trackByFn" class="task-item">
+            <div class="task-info">
+              <input type="checkbox" [(ngModel)]="t.done" (change)="toggleDone(t)" [disabled]="!!t.isEditing">
+              <span *ngIf="!t.isEditing" class="task-text" [class.done]="t.done">{{ t.text }}</span>
+              <textarea *ngIf="t.isEditing" [(ngModel)]="t.tempText" class="edit-mode-input" rows="2" (keyup.enter)="saveEdit(t)"></textarea>
+            </div>
+            <div class="button-group">
+              <ng-container *ngIf="!t.isEditing">
+                <button class="btn-edit" (click)="startEdit(t)">Edit</button>
+                <button class="btn-finish" (click)="moveToFinished(t)" [disabled]="!t.done">Finish</button>
+                <button class="btn-delete" (click)="deleteTask(t)">Delete</button>
+              </ng-container>
+              <ng-container *ngIf="t.isEditing">
+                <button class="btn-save" (click)="saveEdit(t)">Save</button>
+                <button class="btn-cancel" (click)="cancelEdit(t)">Cancel</button>
+              </ng-container>
+            </div>
+          </li>
+        </ul>
+      </section>
 
       <hr class="divider">
 
-      <!-- HISTORY -->
       <div class="history-section">
         <div class="history-header">
             <h3>History</h3>
@@ -82,4 +107,5 @@
       </div>
     </div>
   </div>
+
 </div>

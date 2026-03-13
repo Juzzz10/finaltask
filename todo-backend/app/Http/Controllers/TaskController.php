@@ -35,11 +35,18 @@ class TaskController extends Controller
         return response()->json(['message' => "Task moved to history"]);
     }
 
-    public function clearHistory() {
-        // Permanently delete from DB
-        Task::where('user_name', Auth::user()->name)
-            ->where(function ($q) { $q->whereNotNull('completedAt')->orWhereNotNull('deletedAt'); })
-            ->delete();
-        return response()->json(['message' => 'History cleared']);
-    }
+    public function clearHistory()
+{
+    $userName = Auth::user()->name;
+
+    // Delete tasks where user matches AND (finished OR deleted)
+    Task::where('user_name', $userName)
+        ->where(function ($query) {
+            $query->whereNotNull('completedAt')
+                  ->orWhereNotNull('deletedAt');
+        })
+        ->delete();
+
+    return response()->json(['message' => 'History permanently cleared']);
+}
 }

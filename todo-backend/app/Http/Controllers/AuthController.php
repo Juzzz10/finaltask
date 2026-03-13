@@ -27,8 +27,11 @@ class AuthController extends Controller
         return response()->json(['token' => $user->createToken('token')->plainTextToken, 'user' => $user]);
     }
 
-    public function logout(Request $request): JsonResponse {
-        $request->user()->currentAccessToken()->delete();
-        return response()->json(['message' => 'Logged out and token revoked']);
-    }
+    public function logout(Request $request)
+{
+    // Revoke the token (Deletes it from the database)
+    $request->user()->currentAccessToken()->delete();
+
+    return response()->json(['message' => 'Logged out successfully']);
+}
 }
